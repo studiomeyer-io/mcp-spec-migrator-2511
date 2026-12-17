@@ -74,7 +74,7 @@
   },
   "overrides": {
     "@ts-morph/common": {
-      "minimatch": "^11.0.3"
+      "minimatch": "11.0.15"
     }
   },
   "bundledDependencies": [

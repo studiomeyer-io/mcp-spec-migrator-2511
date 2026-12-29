@@ -1,5 +1,7 @@
 <!-- studiomeyer-mcp-stack-banner:start -->
-> **Part of the [StudioMeyer MCP Stack](https://studiomeyer.io)** — Built in Mallorca 🌴 · ⭐ if you use it
+> **[More than memory. A brain for your AI.](https://studiomeyer.io)** · [studiomeyer.io](https://studiomeyer.io)
+>
+> Connects the dots. Learns from mistakes. Catches contradictions.
 <!-- studiomeyer-mcp-stack-banner:end -->
 
 # mcp-spec-migrator
@@ -23,7 +25,6 @@ We love building things and sharing them. We do not love social media tactics, g
 
 If it helps you, sharing, testing, and feedback help us. If it could be better, an issue is more useful. If you build something with it, tell us at hello@studiomeyer.io. That genuinely makes our day.
 
-From a small studio in Palma de Mallorca.
 
 ## Install
 
@@ -136,7 +137,7 @@ Source files outside `src/`, `lib/`, `server/` are not scanned. Files larger tha
 ## Recommended migration order for the StudioMeyer fleet
 
 1. **Memory** (56 tools, highest surface)
-2. **CRM** (33 tools)
+2. **CRM** (37 tools)
 3. **GEO** (24 tools)
 4. **Crew** (10 tools)
 

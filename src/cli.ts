@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
+import { isMainModule } from "./is-main.js";
+import { main as serveStdio } from "./server.js";
 import { runDetectSpecVersion } from "./tools/detect-spec-version.js";
 import { runGenerateMigrationPlan } from "./tools/generate-migration-plan.js";
 import { runCheckMigrationComplete } from "./tools/check-migration-complete.js";
@@ -136,6 +138,11 @@ export function buildProgram(): Command {
     });
 
   program
+    .command("serve")
+    .description("Run the MCP server on stdio.")
+    .action(serveStdio);
+
+  program
     .command("versions")
     .description("List supported MCP spec versions.")
     .option("--json", "Emit JSON")
@@ -165,19 +172,7 @@ async function main(argv: string[]): Promise<void> {
   await program.parseAsync(argv);
 }
 
-// Direct-invoke detection mirrors server.ts.
-const isDirectInvoke = (() => {
-  try {
-    const invokedFile = process.argv[1];
-    if (!invokedFile) return false;
-    const thisFile = fileURLToPath(import.meta.url);
-    return invokedFile === thisFile;
-  } catch {
-    return false;
-  }
-})();
-
-if (isDirectInvoke) {
+if (isMainModule(import.meta.url)) {
   // If no command, print help and exit 0 cleanly (so smoke-spawn passes).
   if (process.argv.length <= 2) {
     buildProgram().outputHelp();

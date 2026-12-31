@@ -111,7 +111,7 @@ Wire it up in Claude Desktop / VS Code MCP / Inspector:
   "mcpServers": {
     "spec-migrator": {
       "command": "npx",
-      "args": ["-y", "mcp-spec-migrator"]
+      "args": ["-y", "mcp-spec-migrator", "serve"]
     }
   }
 }

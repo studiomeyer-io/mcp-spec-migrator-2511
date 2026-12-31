@@ -13,15 +13,17 @@ const require = createRequire(join(installed, 'package.json'));
 const candidate = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).version;
 const fixture = resolve(consumer, 'fixture');
 mkdirSync(fixture, { recursive: true });
+// Start commands through the link npm creates, as npx and MCP clients do.
+const command = bin => join(consumer, 'node_modules/.bin', bin);
 if (name === 'mcp-spec-migrator' || name === 'mcp-stateless-migrator') {
-  assert.equal(execFileSync(process.execPath, [join(installed, 'dist/cli.js'), '--version'], { cwd: consumer, encoding: 'utf8' }).trim(), candidate, 'installed CLI candidate version');
+  assert.equal(execFileSync(command(name), ['--version'], { cwd: consumer, encoding: 'utf8' }).trim(), candidate, 'installed CLI candidate version');
   const { Project } = require('ts-morph');
   writeFileSync(join(fixture, 'one.ts'), 'export const one = 1;');
   writeFileSync(join(fixture, 'two.tsx'), 'export const two = 2;');
   const project = new Project({ skipAddingFilesFromTsConfig: true });
   assert.equal(project.addSourceFilesAtPaths(join(fixture, '*.{ts,tsx}')).length, 2);
   const args = name === 'mcp-spec-migrator' ? ['detect', fixture, '--json'] : ['report', fixture, '--format', 'json'];
-  const report = execFileSync(process.execPath, [join(installed, 'dist/cli.js'), ...args], { cwd: consumer, encoding: 'utf8' });
+  const report = execFileSync(command(name), args, { cwd: consumer, encoding: 'utf8' });
   assert.equal(typeof JSON.parse(report), 'object');
   console.log('installed AST/glob and actual migration CLI passed');
 } else if (name === 'mcp-stdio-shellguard') {
@@ -94,7 +96,8 @@ if (name === 'mcp-spec-migrator' || name === 'mcp-personal-suite') {
   const { Client } = await import(pathToFileURL(sdk));
   const { StdioClientTransport } = await import(pathToFileURL(sdk.replace('/client/index.js', '/client/stdio.js')));
   const client = new Client({ name: 'packed-version-check', version: '1.0.0' });
-  const transport = new StdioClientTransport({ command: process.execPath, args: [join(installed, 'dist/server.js')], cwd: consumer, env: { PATH: process.env.PATH, PERSONAL_SUITE_CONFIG_DIR: fixture }, stderr: 'pipe' });
+  const server = name === 'mcp-spec-migrator' ? { command: command(name), args: ['serve'] } : { command: process.execPath, args: [join(installed, 'dist/server.js')] };
+  const transport = new StdioClientTransport({ ...server, cwd: consumer, env: { PATH: process.env.PATH, PERSONAL_SUITE_CONFIG_DIR: fixture }, stderr: 'pipe' });
   try {
     await client.connect(transport);
     assert.equal(client.getServerVersion().version, candidate, 'installed MCP initialize candidate version');

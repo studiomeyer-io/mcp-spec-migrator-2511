@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { isMainModule } from "./is-main.js";
 import {
   detectSpecVersionInput,
   detectSpecVersionAnnotations,
@@ -182,7 +183,7 @@ export function buildServer(): McpServer {
   return server;
 }
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const server = buildServer();
   const transport = new StdioServerTransport();
 
@@ -203,18 +204,7 @@ async function main(): Promise<void> {
 }
 
 // Start only when invoked directly (not when imported by tests).
-const isDirectInvoke = (() => {
-  try {
-    const invokedFile = process.argv[1];
-    if (!invokedFile) return false;
-    const thisFile = fileURLToPath(import.meta.url);
-    return invokedFile === thisFile;
-  } catch {
-    return false;
-  }
-})();
-
-if (isDirectInvoke) {
+if (isMainModule(import.meta.url)) {
   main().catch((err: unknown) => {
     process.stderr.write(`[mcp-spec-migrator] fatal: ${String(err)}\n`);
     process.exit(1);
